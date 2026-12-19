@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Malnad College of Engineering - Management Seat Allotment</title>
+  <style>
+    :root {
+      --primary: #8b0000; /* Deep Maroon / Crimson */
+      --secondary: #1a237e;
+      --bg: #f5f7fb;
+      --card-bg: #ffffff;
+      --text: #333333;
+      --danger: #d32f2f;
+      --success: #2e7d32;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 25px;
+      padding: 15px 10px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+      border-top: 5px solid var(--primary);
+    }
+    .header h1 {
+      color: var(--primary);
+      font-size: 2.1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .header h3 {
+      color: #555;
+      font-size: 1.1rem;
+      font-weight: 500;
+      margin-top: 4px;
+    }
+    .header p {
+      color: #777;
+      font-size: 0.9rem;
+      margin-top: 6px;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 25px;
+    }
+    
+    /* Layout split: Form + Live Status */
+    .top-section {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 20px;
+    }
+    @media (max-width: 900px) {
+      .top-section {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Form Card */
+    .card {
+      background: var(--card-bg);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .card h2 {
+      font-size: 1.25rem;
+      color: var(--primary);
+      margin-bottom: 15px;
+      border-bottom: 2px solid #eef0f5;
+      padding-bottom: 8px;
+    }
+    .form-group {
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.85rem;
+      margin-bottom: 5px;
+      color: #444;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+    input[readonly] {
+      background-color: #f0f2f5;
+      color: var(--primary);
+      font-weight: 700;
+      cursor: not-allowed;
+      border-style: dashed;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .fee-preview {
+      background: #fdf5f5;
+      border: 1px solid #f0d0d0;
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .fee-preview span.amount {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 1rem;
+    }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn:hover {
+      opacity: 0.9;
+    }
+
+    /* Admin Notice Banner */
+    .admin-note {
+      background-color: #fff8e1;
+      border-left: 5px solid #ffb300;
+      color: #5d4037;
+      padding: 12px 15px;
+      border-radius: 6px;
+      margin-bottom: 15px;
+      font-size: 0.92rem;
+      line-height: 1.4;
+    }
+    .admin-note strong {
+      color: var(--primary);
+    }
+
+    /* Branch Seat Status Grid */
+    .branches-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 15px;
+    }
+    .branch-card {
+      background: #fafafa;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 14px;
+      border-left: 5px solid var(--primary);
+    }
+    .branch-card.special {
+      border-left-color: #00897b;
+    }
+    .branch-card h3 {
+      font-size: 1rem;
+      color: #111;
+      margin-bottom: 4px;
+    }
+    .branch-fee {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 8px;
+      background: #eef0f5;
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+    .seat-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+    }
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.3s;
+    }
+    .branch-card.special .progress-fill {
+      background: #00897b;
+    }
+
+    /* Table Styles */
+    .table-container {
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #eee;
+    }
+    th {
+      background: #fdf5f5;
+      color: var(--primary);
+    }
+    .filter-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+    .filter-bar select {
+      max-width: 260px;
+    }
+    .fee-badge {
+      font-weight: 600;
+      color: var(--secondary);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Malnad College of Engineering Header -->
+  <header class="header">
+    <h1>Malnad College of Engineering, Hassan</h1>
+    <h3>Management Quota Seat Allotment Portal (60 Seats Intake per Branch)</h3>
+    <p>Autonomous Institution Affiliated to VTU, Belagavi | Approved by AICTE, New Delhi</p>
+  </header>
+
+  <div class="container">
+    
+    <div class="top-section">
+      <!-- Seat Allotment Form -->
+      <div class="card">
+        <h2>Allot Management Seat</h2>
+        <form id="allotmentForm">
+          <div class="form-group">
+            <label for="appId">Application No. (Auto-Generated)</label>
+            <input type="text" id="appId" readonly />
+          </div>
+          <div class="form-group">
+            <label for="studentName">Candidate Full Name</label>
+            <input type="text" id="studentName" placeholder="e.g. Suresh Kumar" required />
+          </div>
+          <div class="form-group">
+            <label for="branchSelect">Select Branch</label>
+            <select id="branchSelect" required onchange="updateFeePreview()">
+              <option value="">-- Choose Branch --</option>
+              <optgroup label="Emerging Specialization">
+                <option value="AI & ML">Artificial Intelligence & Machine Learning (AI & ML) - ₹8 Lakhs/yr</option>
+              </optgroup>
+              <optgroup label="Core / Basic Branches">
+                <option value="CSE">Computer Science & Engineering (CSE) - ₹7 Lakhs/yr</option>
+                <option value="ECE">Electronics & Communication (ECE) - ₹5 Lakhs/yr</option>
+                <option value="EEE">Electrical & Electronics (EEE) - ₹4 Lakhs/yr</option>
+                <option value="CIVIL">Civil Engineering (CIVIL) - ₹2.5 Lakhs/yr</option>
+                <option value="MECH">Mechanical Engineering (MECH) - ₹2 Lakhs/yr</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div class="fee-preview" id="feePreviewBox">
+            <span>Management Fee (Per Year):</span>
+            <span class="amount" id="feePreviewAmount">-- Select a branch --</span>
+          </div>
+
+          <button type="submit" class="btn">Confirm Allotment</button>
+        </form>
+      </div>
+
+      <!-- Live Seat Status (60/branch) -->
+      <div class="card">
+        <h2>Seat Matrix, Management Fees & Vacancy (Max 60 Each)</h2>
+        <div class="branches-grid" id="branchCards"></div>
+      </div>
+    </div>
+
+    <!-- Allotted Candidates List -->
+    <div class="card">
+      <div class="filter-bar">
+        <h2>Allotted Students Register</h2>
+        <select id="filterBranch" onchange="renderTable()">
+          <option value="ALL">Show All Branches</option>
+          <option value="AI & ML">AI & ML (₹8 Lakhs/yr)</option>
+          <option value="CSE">CSE (₹7 Lakhs/yr)</option>
+          <option value="ECE">ECE (₹5 Lakhs/yr)</option>
+          <option value="EEE">EEE (₹4 Lakhs/yr)</option>
+          <option value="CIVIL">CIVIL (₹2.5 Lakhs/yr)</option>
+          <option value="MECH">MECH (₹2 Lakhs/yr)</option>
+        </select>
+      </div>
+
+      <div class="admin-note">
+        <strong>Note:</strong> Online seat cancellation is not available on this portal. If you want to cancel a seat, please contact the college administration.
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Seat No.</th>
+              <th>Application No.</th>
+              <th>Candidate Name</th>
+              <th>Branch</th>
+              <th>Management Fee / Year</th>
+              <th>Date of Allotment</th>
+            </tr>
+          </thead>
+          <tbody id="studentTableBody">
+            <!-- Dynamically populated -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const MAX_SEATS = 60;
+    const CURRENT_YEAR = new Date().getFullYear();
+
+    const branches = {
+      "AI & ML": { name: "AI & Machine Learning", special: true, fee: 800000, feeLabel: "₹8,00,000 / yr (8 Lakhs)" },
+      "CSE":     { name: "Computer Science & Engg.", special: false, fee: 700000, feeLabel: "₹7,00,000 / yr (7 Lakhs)" },
+      "ECE":     { name: "Electronics & Comm. Engg.", special: false, fee: 500000, feeLabel: "₹5,00,000 / yr (5 Lakhs)" },
+      "EEE":     { name: "Electrical & Electronics Engg.", special: false, fee: 400000, feeLabel: "₹4,00,000 / yr (4 Lakhs)" },
+      "CIVIL":   { name: "Civil Engg.", special: false, fee: 250000, feeLabel: "₹2,50,000 / yr (2.5 Lakhs)" },
+      "MECH":    { name: "Mechanical Engg.", special: false, fee: 200000, feeLabel: "₹2,00,000 / yr (2 Lakhs)" }
+    };
+
+    let allotments = JSON.parse(localStorage.getItem('mceAllotments')) || [];
+    let appCounter = parseInt(localStorage.getItem('mceAppCounter'), 10);
+
+    if (isNaN(appCounter) || appCounter < 1) {
+      appCounter = allotments.length + 1;
+    }
+
+    // Ensure existing entries have an ID and fee metadata
+    allotments.forEach((item, index) => {
+      if (!item.id) item.id = 'legacy_' + index + '_' + Date.now();
+      if (!item.fee && branches[item.branch]) {
+        item.fee = branches[item.branch].fee;
+      }
+    });
+
+    // Generate next unique Application Number
+    function getNextAppId() {
+      let nextNum = appCounter;
+      let candidateId = `MCE-${CURRENT_YEAR}-${String(nextNum).padStart(3, '0')}`;
+      // Ensure uniqueness against existing records
+      while (allotments.some(item => item.appId === candidateId)) {
+        nextNum++;
+        candidateId = `MCE-${CURRENT_YEAR}-${String(nextNum).padStart(3, '0')}`;
+      }
+      return { appId: candidateId, seq: nextNum };
+    }
+
+    function updateAppIdField() {
+      const { appId } = getNextAppId();
+      document.getElementById("appId").value = appId;
+    }
+
+    function updateFeePreview() {
+      const branchCode = document.getElementById("branchSelect").value;
+      const feeDisplay = document.getElementById("feePreviewAmount");
+      if (branchCode && branches[branchCode]) {
+        feeDisplay.textContent = branches[branchCode].feeLabel;
+      } else {
+        feeDisplay.textContent = "-- Select a branch --";
+      }
+    }
+
+    function formatINR(amount) {
+      return "₹" + Number(amount).toLocaleString('en-IN') + " / yr";
+    }
+
+    // Render Branch Summary Cards
+    function renderBranchCards() {
+      const container = document.getElementById("branchCards");
+      container.innerHTML = "";
+
+      Object.keys(branches).forEach(code => {
+        const branch = branches[code];
+        const count = allotments.filter(item => item.branch === code).length;
+        const available = MAX_SEATS - count;
+        const percentage = (count / MAX_SEATS) * 100;
+
+        const card = document.createElement("div");
+        card.className = `branch-card ${branch.special ? "special" : ""}`;
+        card.innerHTML = `
+          <h3>${branch.name} (${code})</h3>
+          <div class="branch-fee">Mgmt Fee: ${branch.feeLabel}</div>
+          <div class="seat-info">
+            <span>Filled: <strong>${count}/${MAX_SEATS}</strong></span>
+            <span style="color: ${available === 0 ? 'var(--danger)' : 'var(--success)'}; font-weight:600;">
+              ${available === 0 ? 'Seats Full' : available + ' Available'}
+            </span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-fill" style="width: ${percentage}%"></div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // Render Student Table
+    function renderTable() {
+      const tbody = document.getElementById("studentTableBody");
+      const selectedFilter = document.getElementById("filterBranch").value;
+      tbody.innerHTML = "";
+
+      const filtered = selectedFilter === "ALL" 
+        ? allotments 
+        : allotments.filter(item => item.branch === selectedFilter);
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#777; padding: 20px;">No allotments found.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(item => {
+        const branchFee = item.fee || (branches[item.branch] ? branches[item.branch].fee : 0);
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td><strong>#${item.seatNo}</strong></td>
+          <td><strong>${item.appId}</strong></td>
+          <td>${item.name}</td>
+          <td>${item.branch}</td>
+          <td class="fee-badge">${formatINR(branchFee)}</td>
+          <td>${item.date}</td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    // Allotment Submission Logic
+    document.getElementById("allotmentForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      const { appId, seq } = getNextAppId();
+      const name = document.getElementById("studentName").value.trim();
+      const branch = document.getElementById("branchSelect").value;
+
+      if (!branch || !branches[branch]) {
+        alert("Please select a valid branch.");
+        return;
+      }
+
+      const branchSeats = allotments.filter(item => item.branch === branch);
+
+      if (branchSeats.length >= MAX_SEATS) {
+        alert(`Admission Full: All 60 seats are allotted for ${branch} at Malnad College of Engineering.`);
+        return;
+      }
+
+      const seatNo = branchSeats.length + 1;
+      const fee = branches[branch].fee;
+      const today = new Date().toLocaleDateString('en-GB');
+      const uniqueId = 'id_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+
+      allotments.push({ id: uniqueId, appId, name, branch, fee, seatNo, date: today });
+      appCounter = seq + 1;
+
+      localStorage.setItem('mceAllotments', JSON.stringify(allotments));
+      localStorage.setItem('mceAppCounter', String(appCounter));
+
+      this.reset();
+      updateAppIdField();
+      updateFeePreview();
+      renderBranchCards();
+      renderTable();
+
+      alert(`Success!\nApplication No.: ${appId}\nSeat #${seatNo} allotted to ${name} in ${branch}\nManagement Fee: ${branches[branch].feeLabel}`);
+    });
+
+    // Run on initial load
+    updateAppIdField();
+    updateFeePreview();
+    renderBranchCards();
+    renderTable();
+  </script>
+</body>
+</html>
